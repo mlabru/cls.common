@@ -6,6 +6,8 @@ Copyright (c) 1995-2026, Instituto de Controle do Espaço Aéreo
 rd_scan
 modelos de dados de um volume de radar (RadarScan, RadarVolume)
 
+2026.nov  mlabru  sem os traces de entrada M_LOG.debug(">> função") (diretiva
+                  comum dos projetos cls, 2026-11-25)
 2026.nov  mlabru  movido para o repo cls.common (pacote cls_common): imports
                   cls_common.dbase/radar/util (eram dbase/radar/util por symlink)
 2026.nov  mlabru  - fix: RadarScan.azimuth por média circular (feixe que
@@ -74,9 +76,6 @@ class RadarScan:
         """
         valida a consistência interna do scan
         """
-        # logger
-        M_LOG.debug(">> validate")
-
         # dimensionalidade
         if 2 != self.data.ndim:
             # raise an exception

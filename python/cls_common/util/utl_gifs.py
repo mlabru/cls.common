@@ -5,6 +5,8 @@ Copyright (c) 1995-2026, Instituto de Controle do Espaço Aéreo
 
 utl_gifs
 
+2026.nov  mlabru  sem os traces de entrada M_LOG.debug(">> função") (diretiva
+                  comum dos projetos cls, 2026-11-25)
 2026.nov  mlabru  movido para o repo cls.common (pacote cls_common): imports
                   cls_common.dbase/radar/util (eram dbase/radar/util por symlink)
 2025.nov  mlabru  initial version (Linux/Python)
@@ -35,9 +37,6 @@ def arquivos_estaveis(fs_folder: str, fs_ftype: str, fi_age_min: int) -> list:
     """
     retorna lista de arquivos estáveis (tempo > age_min)
     """
-    # logger
-    M_LOG.debug(">> arquivos_estaveis")
-
     # lista de arquivos
     llst_files = []
     # agora
@@ -58,9 +57,6 @@ def cria_gif(flst_frames: list, fs_out_dir: str):
     """
     cria GIF
     """
-    # logger
-    M_LOG.debug(">> cria_gif")
-
     # lista de imagens
     llst_imgs = []
 
@@ -84,9 +80,6 @@ def make_enhancer(fimg, fs_out_path: str):
     """
     enhance image
     """
-    # logger
-    M_LOG.debug(">> make_enhancer")
-
     # frames list
     llst_frames = []
 
@@ -110,9 +103,6 @@ def precisa_regerar(flst_files: list, f_gif_out) -> bool:
     """
     precisa regerar o GIF se tem um arquivo novo na lista
     """
-    # logger
-    M_LOG.debug(">> precisa_regerar")
-
     # GIF não existe ?
     if not os.path.exists(f_gif_out):
         # ok
@@ -132,9 +122,6 @@ def redimensionar_com_proporcao(fs_img_path: str, ft_size: tuple[int, int]):
     """
     redimensiona a imagem mantendo as proporções
     """
-    # logger
-    M_LOG.debug(">> redimensionar_com_proporcao")
-
     # open image
     l_img = Image.open(fs_img_path)
 

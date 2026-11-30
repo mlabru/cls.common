@@ -6,6 +6,8 @@ Copyright (c) 1995-2026, Instituto de Controle do Espaço Aéreo
 rd_volume
 modelos de dados de um volume de radar (RadarScan, RadarVolume)
 
+2026.nov  mlabru  sem os traces de entrada M_LOG.debug(">> função") (diretiva
+                  comum dos projetos cls, 2026-11-25)
 2026.nov  mlabru  movido para o repo cls.common (pacote cls_common): imports
                   cls_common.dbase/radar/util (eram dbase/radar/util por symlink)
 2026.nov  mlabru  logger em INFO (era DEBUG: o trace ">> função" de cada
@@ -69,9 +71,6 @@ class RadarVolume:
         """
         retorna um scan pelo índice
         """
-        # logger
-        M_LOG.debug(">> get_scan")
-
         # ok
         return self.scans[fi_index]
 
@@ -80,9 +79,6 @@ class RadarVolume:
         """
         retorna o scan cuja elevação é mais próxima da elevação solicitada
         """
-        # logger
-        M_LOG.debug(">> get_scan_by_elevation")
-
         if not self.scans:
             # raise an exception
             raise ValueError("volume não possui scans")
@@ -98,9 +94,6 @@ class RadarVolume:
         """
         ordena os scans pela elevação
         """
-        # logger
-        M_LOG.debug(">> sort_scans")
-
         # ok
         self.scans.sort(key=lambda l_scan: l_scan.elevation)
 
@@ -109,9 +102,6 @@ class RadarVolume:
         """
         valida a consistência do volume
         """
-        # logger
-        M_LOG.debug(">> validate")
-
         # estação
         if not self.station:
             # raise an exception
@@ -155,9 +145,6 @@ class RadarVolume:
         """
         verifica se as elevações são consistentes
         """
-        # logger
-        M_LOG.debug(">> _validate_elevations")
-
         # elevations list
         llst_elevations = self.elevations
 

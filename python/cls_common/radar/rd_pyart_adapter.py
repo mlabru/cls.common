@@ -7,6 +7,8 @@ rd_pyart_adapter
 conversão de RadarVolume (RainFlow) para pyart.core.Radar — único ponto de
 contato com Py-ART
 
+2026.nov  mlabru  sem os traces de entrada M_LOG.debug(">> função") (diretiva
+                  comum dos projetos cls, 2026-11-25)
 2026.nov  mlabru  movido para o repo cls.common (pacote cls_common): imports
                   cls_common.dbase/radar/util (eram dbase/radar/util por symlink)
 2026.nov  mlabru  logger em INFO (era DEBUG: o trace ">> função" de cada
@@ -46,9 +48,6 @@ def _seconds_since(fdt_timestamp: datetime.datetime,
     """
     retorna diferença temporal em segundos
     """
-    # logger
-    M_LOG.debug(">> _seconds_since")
-
     return (fdt_timestamp - fdt_reference).total_seconds()
 
 # -------------------------------------------------------------------------------------
@@ -59,9 +58,6 @@ def to_pyart(f_volume: rv.RadarVolume, fs_field_name: str = "DBZH"):
     cada RadarScan do RainFlow corresponde a um sweep do objeto Radar do
     Py-ART.
     """
-    # logger
-    M_LOG.debug(">> to_pyart")
-
 
     f_volume.validate()
 
@@ -223,9 +219,6 @@ def _validate_range_geometry(flst_scans):
     verifica se todos os sweeps são compatíveis com um único eixo de range
     Py-ART
     """
-    # logger
-    M_LOG.debug(">> _validate_range_geometry")
-
     l_reference = flst_scans[0]
 
     lf_ref_start = l_reference.range_start

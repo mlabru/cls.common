@@ -7,6 +7,8 @@ rd_mvol
 parsing de nomes de arquivo .mvol (sem h5py/numpy: é importado pelos
 scripts de cron só para ler o nome)
 
+2026.nov  mlabru  sem os traces de entrada M_LOG.debug(">> função") (diretiva
+                  comum dos projetos cls, 2026-11-25)
 2026.nov  mlabru  movido para o repo cls.common (pacote cls_common): imports
                   cls_common.dbase/radar/util (eram dbase/radar/util por symlink)
 2026.nov  mlabru  - decodificação HDF5 movida para rd_gamic_reader, único
@@ -84,9 +86,6 @@ def parse_mvol(fpth_path: str | pathlib.Path) -> MvolFile:
     """
     parse mvol
     """
-    # logger
-    M_LOG.debug(">> parse_mvol")
-
     # converte para Path
     fpth_path = pathlib.Path(fpth_path)
 

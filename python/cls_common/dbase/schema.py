@@ -28,6 +28,8 @@ uso:
     python3 -m cls_common.dbase.schema <catalog.db> --check     # só confere
     python3 -m cls_common.dbase.schema <catalog.db> --dry-run   # lista pendentes
 
+2026.nov  mlabru  sem os traces de entrada M_LOG.debug(">> função") (diretiva
+                  comum dos projetos cls, 2026-11-25)
 2026.nov  mlabru  migração 2: received_at, resends e last_mtime em
                   vol_raw_observations (histórico de recepção)
 2026.nov  mlabru  initial version: migração 1 (baseline) reúne a DDL que
@@ -299,9 +301,6 @@ def migrate(fs_dbase_path: str, fb_dry_run: bool = False) -> tuple:
 
     :returns: (versão antes, versão depois)
     """
-    # logger
-    M_LOG.debug(">> migrate")
-
     pathlib.Path(fs_dbase_path).parent.mkdir(parents=True, exist_ok=True)
 
     # isolation_level=None: as transações são explícitas (o BEGIN abaixo)
