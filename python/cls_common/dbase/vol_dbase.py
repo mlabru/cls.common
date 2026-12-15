@@ -15,6 +15,8 @@ no DDL por contrato, preenchidas só nas linhas de antes da mudança).
 todo instante é UTC: timestamp = epoch do horário (UTC) no nome do .mvol;
 created_at/updated_at = datetime.now(timezone.utc).isoformat().
 
+2026.nov  mlabru  sem os traces de entrada M_LOG.debug(">> função") (diretiva
+                  comum dos projetos cls, 2026-11-25)
 2026.nov  mlabru  present_files(): índice fullpath -> filesize para o caminho
                   rápido do volScan
 2026.nov  mlabru  disk_candidates(): ordem de remoção da guarda de disco do
@@ -100,9 +102,6 @@ class CVolDB:
         :raises schema.SchemaVersionError: banco em outra versão de esquema
                 (subclasse de sqlite3.DatabaseError)
         """
-        # logger
-        M_LOG.debug(">> __init__")
-
         # timeout=10 evita falha imediata em contenção de lock
         self.conn = sqlite3.connect(fs_dbase_path, timeout=10)
 

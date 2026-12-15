@@ -7,6 +7,8 @@ vol_record
 representa um arquivo .mvol identificado no sistema
                 
                 
+2026.nov  mlabru  sem os traces de entrada M_LOG.debug(">> função") (diretiva
+                  comum dos projetos cls, 2026-11-25)
 2026.nov  mlabru  movido para o repo cls.common (pacote cls_common): imports
                   cls_common.dbase/radar/util (eram dbase/radar/util por symlink)
 2026.nov  mlabru  logger em INFO (era DEBUG: o trace ">> função" de cada
@@ -56,9 +58,6 @@ class VolumeRecord:
         """
         post init
         """
-        # logger
-        M_LOG.debug(">> __post_init__")
-
         if self.timestamp.tzinfo is None:
             # raise an exception
             raise ValueError("timestamp deve possuir timezone")

@@ -6,6 +6,8 @@ Copyright (c) 1995-2026, Instituto de Controle do Espaço Aéreo
 rd_gamic_reader
 leitura de volumes GAMIC HDF5 (GamicReader)
 
+2026.nov  mlabru  sem os traces de entrada M_LOG.debug(">> função") (diretiva
+                  comum dos projetos cls, 2026-11-25)
 2026.nov  mlabru  movido para o repo cls.common (pacote cls_common): imports
                   cls_common.dbase/radar/util (eram dbase/radar/util por symlink)
 2026.nov  mlabru  - decodificação HDF5 (_decode_uv8, _decode_moment,
@@ -74,9 +76,6 @@ def _decode_uv8(f_data: np.ndarray, ff_dyn_range_min: float, ff_dyn_range_max: f
     escala min + raw/255 * (max - min), a mesma do Py-ART
     (pyart.aux_io.gamicfile), que também mascara raw == 0
     """
-    # logger
-    M_LOG.debug(">> _decode_uv8")
-
     l_raw = np.asarray(f_data)
 
     if l_raw.dtype != np.uint8:
@@ -97,9 +96,6 @@ def _attr_float(f_obj: h5py.Group | h5py.Dataset, fs_name: str,
     """
     attr float
     """
-    # logger
-    M_LOG.debug(">> _attr_float")
-
     if fs_name not in f_obj.attrs:
         return ff_default
 
@@ -116,9 +112,6 @@ def _attr_string(f_obj: h5py.Group | h5py.Dataset, fs_name: str,
     """
     attr string
     """
-    # logger
-    M_LOG.debug(">> _attr_string")
-
     if fs_name not in f_obj.attrs:
         return fs_default
 
@@ -139,9 +132,6 @@ def _decode_moment(f_dataset: h5py.Dataset, *,
     limiar / fora de cobertura) e vira NaN, como no Py-ART -- sem isso cada
     gate vazio virava dyn_range_min (-32 dBZ) e passava como eco válido.
     """
-    # logger
-    M_LOG.debug(">> _decode_moment")
-
     l_data = f_dataset[...]
 
     ls_data_format = f_dataset.attrs.get("format", "UV8")
@@ -168,9 +158,6 @@ def _decode_time(f_dataset: h5py.Dataset) -> datetime.datetime | None:
     a implementação aceita inicialmente os atributos date/time encontrados
     em diferentes variantes GAMIC.
     """
-    # logger
-    M_LOG.debug(">> _decode_time")
-
     # layout GAMIC real: scan<N>/how.timestamp ("2026-07-22T14:40:24.209Z")
     ls_value = None
 
@@ -212,9 +199,6 @@ def _find_moment(f_scan_group: h5py.Group, fs_quantity: str) -> h5py.Dataset:
     moment_<N> é um Dataset com os atributos moment/format/dyn_range_*; a
     variante com um Group que contém o dataset continua aceita.
     """
-    # logger
-    M_LOG.debug(">> _find_moment")
-
     for ls_name, l_obj in f_scan_group.items():
 
         if not ls_name.startswith("moment_"):
@@ -303,9 +287,6 @@ class GamicReader:
         """
         __post_init__
         """
-        # logger
-        M_LOG.debug(">> __post_init__")
-
         # filename
         self.filename = pathlib.Path(self.filename)
 
@@ -314,9 +295,6 @@ class GamicReader:
         """
         read MVOL file
         """
-        # logger
-        M_LOG.debug(">> read")
-
         # parse mvol filename
         l_mvol = mv.parse_mvol(self.filename)
 
@@ -339,9 +317,6 @@ class GamicReader:
         """
         read scan
         """
-        # logger
-        M_LOG.debug(">> _read_scan")
-
         # feixe (no GAMIC real, um dataset composto; campos por nome)
         l_ray_header = f_group["ray_header"]
 
@@ -413,9 +388,6 @@ class GamicReader:
         """
         read volume
         """
-        # logger
-        M_LOG.debug(">> _read_volume")
-
         # location data         
         l_where = f_h5["where"]
 
