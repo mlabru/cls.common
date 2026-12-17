@@ -8,13 +8,19 @@ acesso à tabela volumes do catalog.db compartilhado: registro dos .mvol
 (volScan.py) e retenção (volPurge.py).
 
 a DDL mora em cls_common.dbase.schema (esquema versionado, único dono); os
-códigos de status são um contrato com o 27.nowcast.  Aqui volumes.status só nasce NEW (colunas de
-conversão has_cappi, cappi_path, rain/valid_fraction e os status 1-5 ficam
-no DDL por contrato, preenchidas só nas linhas de antes da mudança).
+códigos de status são um contrato com o 27.nowcast.  Aqui volumes.status nasce
+NEW, ou FAILED quando o volScan acha o .mvol ilegível (vazio, truncado, sem
+assinatura HDF5): o nowcast não o converte nem o espera (cappi_pending) e a
+retenção o trata como não pendente.  As colunas de conversão has_cappi,
+cappi_path, rain/valid_fraction e os demais status ficam no DDL por
+contrato, preenchidas só nas linhas de antes da mudança.
 
 todo instante é UTC: timestamp = epoch do horário (UTC) no nome do .mvol;
 created_at/updated_at = datetime.now(timezone.utc).isoformat().
 
+2026.dez  mlabru  insert_volume/update_volume(fb_valid): .mvol ilegível nasce
+                  (ou passa a) FAILED; arquivo que volta legível sai de
+                  FAILED para NEW
 2026.nov  mlabru  sem os traces de entrada M_LOG.debug(">> função") (diretiva
                   comum dos projetos cls, 2026-11-25)
 2026.nov  mlabru  present_files(): índice fullpath -> filesize para o caminho
@@ -175,9 +181,11 @@ class CVolDB:
 
     # ---------------------------------------------------------------------------------
     def insert_volume(self, fs_radar: str, fi_alcance: int, fi_timestamp: int,
-                      fs_fullpath: str, fi_filesize: int, fs_sha1: str | None) -> None:
+                      fs_fullpath: str, fi_filesize: int, fs_sha1: str | None,
+                      fb_valid: bool = True) -> None:
         """
-        insere um novo volume com status NEW (has_mvol=1, has_cappi=0)
+        insere um novo volume (has_mvol=1, has_cappi=0) com status NEW, ou
+        FAILED se o .mvol é ilegível (fb_valid=False)
         """
         ls_now = utc_now_iso()
 
@@ -186,7 +194,8 @@ class CVolDB:
                                                     status, created_at, updated_at)
                                VALUES (?, ?, ?, ?, ?, ?, 1, 0, ?, ?, ?)""",
                             (fs_radar, fi_alcance, fi_timestamp, fs_fullpath, fi_filesize,
-                             fs_sha1, CI_STATUS_NEW, ls_now, ls_now))
+                             fs_sha1, CI_STATUS_NEW if fb_valid else CI_STATUS_FAILED,
+                             ls_now, ls_now))
 
     # ---------------------------------------------------------------------------------
     def present_files(self) -> dict[str, int]:
@@ -346,22 +355,30 @@ class CVolDB:
 
     # ---------------------------------------------------------------------------------
     def update_volume(self, fs_radar: str, fi_alcance: int, fi_timestamp: int,
-                      fs_fullpath: str, fi_filesize: int, fs_sha1: str | None) -> None:
+                      fs_fullpath: str, fi_filesize: int, fs_sha1: str | None,
+                      fb_valid: bool = True) -> None:
         """
         atualiza localização/integridade de um volume já existente e marca
-        has_mvol=1 (o .mvol está presente)
+        has_mvol=1 (o .mvol está presente).  Status: .mvol ilegível
+        (fb_valid=False) vira FAILED; legível sai de FAILED para NEW (o
+        arquivo foi trocado por um bom) e mantém qualquer outro status
         """
         self.cursor.execute("""UPDATE volumes
                                SET    fullpath   = ?,
                                       filesize   = ?,
                                       sha1       = ?,
                                       has_mvol   = 1,
+                                      status     = CASE WHEN ? THEN ?
+                                                        WHEN status = ? THEN ?
+                                                        ELSE status END,
                                       updated_at = ?
                                WHERE  radar      = ?
                                AND    alcance    = ?
                                AND    timestamp  = ?""",
-                            (fs_fullpath, fi_filesize, fs_sha1, utc_now_iso(),
-                             fs_radar, fi_alcance, fi_timestamp))
+                            (fs_fullpath, fi_filesize, fs_sha1,
+                             int(not fb_valid), CI_STATUS_FAILED,
+                             CI_STATUS_FAILED, CI_STATUS_NEW,
+                             utc_now_iso(), fs_radar, fi_alcance, fi_timestamp))
 
 # < context managers >─────────────────────────────────────────────────────────────────
 

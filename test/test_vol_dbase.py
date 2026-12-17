@@ -7,6 +7,7 @@ test_vol_dbase
 testes unitários de vol_dbase (tabela volumes: schema-contrato com o
 nowcast, registro, has_mvol e a view de pendentes do nowcast)
 
+2026.dez  mlabru  fb_valid: .mvol ilegível nasce/passa a FAILED, bom volta a NEW
 2026.nov  mlabru  movido para o repo cls.common (era 21.mvol/test); imports cls_common.*
 2026.set  mlabru  fila/retry/PROCESSING saíram com a conversão (nowcast)
 2026.set  mlabru  initial version (Linux/Python)
@@ -84,6 +85,39 @@ def test_update_volume_e_mark_mvol_removed(tmp_path):
 
     assert ("/y/CGU.mvol", 20, "abc", 1) == (lrow["fullpath"], lrow["filesize"], lrow["sha1"],
                                              lrow["has_mvol"])
+
+# -------------------------------------------------------------------------------------
+def test_insert_volume_invalido_nasce_failed(tmp_path):
+    ls_db = str(tmp_path / "catalog.db")
+
+    with vd.transaction_write(ls_db) as ldb:
+        ldb.insert_volume("CGU", 250, 1781530822, "/x/CGU.mvol", 0, None, fb_valid=False)
+        lrow = ldb.get_volume("CGU", 250, 1781530822)
+
+    # continua registrado (auditoria), com o .mvol presente
+    assert (vd.CI_STATUS_FAILED, 1) == (lrow["status"], lrow["has_mvol"])
+
+# -------------------------------------------------------------------------------------
+def test_update_volume_validade_muda_o_status(tmp_path):
+    ls_db = str(tmp_path / "catalog.db")
+    _insert(ls_db)
+
+    def status():
+        return ldb.get_volume("CGU", 250, 1781530822)["status"]
+
+    with vd.transaction_write(ls_db) as ldb:
+        # o arquivo foi trocado por um ilegível: FAILED
+        ldb.update_volume("CGU", 250, 1781530822, "/y/CGU.mvol", 7, "a", fb_valid=False)
+        assert vd.CI_STATUS_FAILED == status()
+
+        # trocado de novo, agora por um bom: volta a NEW
+        ldb.update_volume("CGU", 250, 1781530822, "/y/CGU.mvol", 9, "b")
+        assert vd.CI_STATUS_NEW == status()
+
+        # outro status (ex.: DONE de antes da mudança) não muda num update válido
+        ldb.cursor.execute("UPDATE volumes SET status = ?", (vd.CI_STATUS_DONE,))
+        ldb.update_volume("CGU", 250, 1781530822, "/y/CGU.mvol", 10, "c")
+        assert vd.CI_STATUS_DONE == status()
 
 # -------------------------------------------------------------------------------------
 def test_has_pending_view(tmp_path):
